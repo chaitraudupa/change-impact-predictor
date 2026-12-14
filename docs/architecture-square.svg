@@ -14,7 +14,7 @@
   </defs>
   <rect width="1080" height="1080" fill="#f8fafc"/>
   <text x="540" y="70" text-anchor="middle" font-size="40" font-weight="800" fill="#101828">Change Impact Predictor</text>
-  <text x="540" y="108" text-anchor="middle" font-size="21" fill="#475467">"What happens if I leave on Dec 25 instead of Dec 24?"</text>
+  <text x="540" y="106" text-anchor="middle" font-size="20" font-weight="600" fill="#344054">Moving your flight by one day takes one click. Fixing the five bookings it quietly breaks doesn’t. ✈️🎄</text>
 
   <!-- 1 UI -->
   <rect x="80" y="140" width="920" height="110" rx="20" fill="#3b5bdb"/>
@@ -27,7 +27,7 @@
   <!-- 2 API -->
   <rect x="80" y="288" width="920" height="110" rx="20" fill="#0ea5e9"/>
   <text x="110" y="320" class="k">2 · REST API (JAVA · SPRING BOOT)</text>
-  <text x="110" y="356" class="h">Controllers, validation, error handling</text>
+  <text x="110" y="356" class="h">One controller, validation, problem-detail errors</text>
   <text x="110" y="384" class="hs">POST /api/impact returns every affected booking + options</text>
 
   <path class="e" d="M540,398 L540,430"/>
@@ -36,9 +36,9 @@
   <rect x="80" y="436" width="600" height="300" rx="20" fill="#12b76a"/>
   <text x="110" y="468" class="k">3 · DETERMINISTIC IMPACT ENGINE</text>
   <rect x="110" y="488" width="540" height="52" rx="12" fill="#fff"/>
-  <text x="130" y="522" class="b">Dependency graph of bookings</text>
+  <text x="130" y="522" class="b">Each booking linked to a flight</text>
   <rect x="110" y="550" width="540" height="52" rx="12" fill="#fff"/>
-  <text x="130" y="584" class="b">Ripple rules (arrival, check-in, …)</text>
+  <text x="130" y="584" class="b">Ripple rules (pickup, check-in, …)</text>
   <rect x="110" y="612" width="540" height="52" rx="12" fill="#fff"/>
   <text x="130" y="646" class="b">Availability + clash detection</text>
   <rect x="110" y="674" width="540" height="52" rx="12" fill="#fff"/>
@@ -62,8 +62,8 @@
   <!-- 5 Data -->
   <rect x="80" y="774" width="920" height="110" rx="20" fill="#475467"/>
   <text x="110" y="806" class="k">5 · DATA</text>
-  <text x="110" y="842" class="h">Itinerary + supplier availability</text>
-  <text x="110" y="870" class="hs">Sample JSON today; real booking APIs plug in behind the same interfaces</text>
+  <text x="110" y="842" class="h">One JSON file: trip, bookings, supplier slots</text>
+  <text x="110" y="870" class="hs">Sample data today; real booking APIs replace the loader later</text>
 
   <!-- Result strip -->
   <rect x="80" y="910" width="920" height="120" rx="20" fill="#fff" stroke="#d0d5dd" stroke-width="2"/>

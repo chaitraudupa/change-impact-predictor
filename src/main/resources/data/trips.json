@@ -1,0 +1,103 @@
+[
+  {
+    "id": "nyc-holiday-2026",
+    "title": "Christmas in New York",
+    "destination": "New York City (from San Francisco)",
+    "bookings": [
+      {
+        "id": "FL-OUT", "type": "FLIGHT", "name": "Flight SB 512 SFO → JFK", "provider": "SkyBridge Air",
+        "start": "2026-12-24T08:00", "end": "2026-12-24T16:35", "price": 420,
+        "link": "OUTBOUND", "minutes": 0, "changeFee": 0, "freeChangeDays": null, "refundsDifference": false,
+        "policy": "Main Cabin: no change fee, you pay any fare increase; a cheaper fare becomes travel credit",
+        "options": [
+          { "label": "SB 512 SFO → JFK, Fri Dec 25 08:00", "start": "2026-12-25T08:00", "end": "2026-12-25T16:35", "price": 310, "available": true,
+            "note": "Christmas Day fares are lower: fewer people fly on the 25th." },
+          { "label": "SB 518 SFO → JFK red-eye, Fri Dec 25 22:15", "start": "2026-12-25T22:15", "end": "2026-12-26T06:50", "price": 289, "available": true },
+          { "label": "SB 512 SFO → JFK, Wed Dec 23 08:00", "start": "2026-12-23T08:00", "end": "2026-12-23T16:35", "price": 545, "available": true }
+        ]
+      },
+      {
+        "id": "TR-IN", "type": "AIRPORT_TRANSFER", "name": "Airport pickup JFK → hotel", "provider": "MetroLink Car Service",
+        "start": "2026-12-24T17:15", "end": "2026-12-24T18:15", "price": 95,
+        "link": "PICKUP", "minutes": 40, "changeFee": 25, "freeChangeDays": 1, "refundsDifference": true,
+        "policy": "Free changes up to 24 hours before pickup, then $25",
+        "options": [
+          { "label": "Pickup Fri Dec 25 17:15", "start": "2026-12-25T17:15", "end": "2026-12-25T18:15", "price": 95, "available": false,
+            "note": "Reduced Christmas Day fleet: no driver free at 17:15" },
+          { "label": "Pickup Fri Dec 25 18:30", "start": "2026-12-25T18:30", "end": "2026-12-25T19:30", "price": 130, "available": true,
+            "note": "Christmas Day holiday surcharge of $35 on the pickup." },
+          { "label": "Pickup Fri Dec 25 20:00", "start": "2026-12-25T20:00", "end": "2026-12-25T21:00", "price": 130, "available": true },
+          { "label": "Pickup Sat Dec 26 07:30", "start": "2026-12-26T07:30", "end": "2026-12-26T08:30", "price": 95, "available": true }
+        ]
+      },
+      {
+        "id": "HT-1", "type": "HOTEL", "name": "Hudson Park Hotel, King room", "provider": "Hudson Park Hotel",
+        "start": "2026-12-24T15:00", "end": "2026-12-30T10:00", "price": 1734,
+        "link": "STAY", "minutes": 0, "changeFee": 289, "freeChangeDays": 14, "refundsDifference": true,
+        "policy": "Holiday rate: date changes within 14 days of arrival forfeit one night ($289)",
+        "options": [
+          { "label": "Hudson Park Hotel, Dec 25 to Dec 30 (5 nights)", "start": "2026-12-25T15:00", "end": "2026-12-30T10:00", "price": 1445, "available": true,
+            "note": "Same holiday rate of $289 a night." },
+          { "label": "Hudson Park Hotel, Dec 25 to Dec 31 (6 nights)", "start": "2026-12-25T15:00", "end": "2026-12-31T10:00", "price": 1834, "available": true,
+            "note": "The night of Dec 30 is priced at the New Year's rate ($389)." }
+        ]
+      },
+      {
+        "id": "DN-1", "type": "RESTAURANT", "name": "Christmas Eve tasting menu for 2", "provider": "The Lantern Room",
+        "start": "2026-12-24T19:30", "end": "2026-12-24T21:30", "price": 180,
+        "link": "DURING_TRIP", "minutes": 120, "changeFee": 90, "freeChangeDays": 14, "refundsDifference": true,
+        "policy": "Prepaid holiday menu: changes within 14 days forfeit the $90 deposit",
+        "options": [
+          { "label": "The Lantern Room, Fri Dec 25 19:30", "start": "2026-12-25T19:30", "end": "2026-12-25T21:30", "price": 180, "available": false,
+            "note": "Closed on Christmas Day" },
+          { "label": "Hudson Grill (in your hotel), Christmas prix fixe, Fri Dec 25 20:00", "start": "2026-12-25T20:00", "end": "2026-12-25T22:00", "price": 145, "available": true },
+          { "label": "The Lantern Room, Sat Dec 26 19:30", "start": "2026-12-26T19:30", "end": "2026-12-26T21:30", "price": 180, "available": true }
+        ]
+      },
+      {
+        "id": "AC-1", "type": "ACTIVITY", "name": "Winter Spectacular, Christmas Day matinee (2 tickets)", "provider": "Grand Hall Theatre",
+        "start": "2026-12-25T14:00", "end": "2026-12-25T16:30", "price": 240,
+        "link": "DURING_TRIP", "minutes": 120, "changeFee": 50, "freeChangeDays": null, "refundsDifference": true,
+        "policy": "Non-refundable tickets; exchanges cost $25 per ticket",
+        "options": [
+          { "label": "Winter Spectacular, Fri Dec 25 19:00", "start": "2026-12-25T19:00", "end": "2026-12-25T21:30", "price": 240, "available": true },
+          { "label": "Winter Spectacular, Sat Dec 26 14:00", "start": "2026-12-26T14:00", "end": "2026-12-26T16:30", "price": 240, "available": true },
+          { "label": "Winter Spectacular, Sat Dec 26 19:30", "start": "2026-12-26T19:30", "end": "2026-12-26T22:00", "price": 280, "available": true,
+            "note": "Peak Saturday-evening pricing." }
+        ]
+      },
+      {
+        "id": "AC-2", "type": "ACTIVITY", "name": "Holiday Lights Bus Tour", "provider": "Big Apple Tours",
+        "start": "2026-12-26T13:00", "end": "2026-12-26T15:30", "price": 90,
+        "link": "DURING_TRIP", "minutes": 120, "changeFee": 0, "freeChangeDays": 2, "refundsDifference": true,
+        "policy": "Free changes up to 48 hours before the tour", "options": []
+      },
+      {
+        "id": "CR-1", "type": "CAR_RENTAL", "name": "Rental car for Hudson Valley day trips", "provider": "Northway Car Rental",
+        "start": "2026-12-27T09:00", "end": "2026-12-29T18:00", "price": 210,
+        "link": "DURING_TRIP", "minutes": 180, "changeFee": 0, "freeChangeDays": 1, "refundsDifference": true,
+        "policy": "Free changes up to 24 hours before pickup", "options": []
+      },
+      {
+        "id": "TR-OUT", "type": "AIRPORT_TRANSFER", "name": "Hotel → JFK drop-off", "provider": "MetroLink Car Service",
+        "start": "2026-12-30T10:30", "end": "2026-12-30T11:30", "price": 95,
+        "link": "DROPOFF", "minutes": 150, "changeFee": 25, "freeChangeDays": 1, "refundsDifference": true,
+        "policy": "Free changes up to 24 hours before pickup, then $25",
+        "options": [
+          { "label": "Drop-off Thu Dec 31 10:30", "start": "2026-12-31T10:30", "end": "2026-12-31T11:30", "price": 110, "available": true,
+            "note": "New Year's Eve surcharge of $15." }
+        ]
+      },
+      {
+        "id": "FL-RET", "type": "FLIGHT", "name": "Flight SB 517 JFK → SFO", "provider": "SkyBridge Air",
+        "start": "2026-12-30T13:00", "end": "2026-12-30T16:40", "price": 380,
+        "link": "RETURN", "minutes": 0, "changeFee": 0, "freeChangeDays": null, "refundsDifference": false,
+        "policy": "Main Cabin: no change fee, you pay any fare increase; a cheaper fare becomes travel credit",
+        "options": [
+          { "label": "SB 517 JFK → SFO, Thu Dec 31 13:00", "start": "2026-12-31T13:00", "end": "2026-12-31T16:40", "price": 640, "available": true,
+            "note": "New Year's Eve demand: the fare is much higher." }
+        ]
+      }
+    ]
+  }
+]

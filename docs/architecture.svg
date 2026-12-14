@@ -1,144 +1,91 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1040" viewBox="0 0 1600 1040" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#475467"/>
     </marker>
-    <marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#98a2b3"/>
-    </marker>
     <style>
       .layer { font-size: 13px; font-weight: 700; letter-spacing: .12em; fill: #667085; }
-      .t { font-size: 19px; font-weight: 700; fill: #101828; }
-      .s { font-size: 14.5px; fill: #475467; }
-      .w { font-size: 19px; font-weight: 700; fill: #fff; }
-      .ws { font-size: 14.5px; fill: #e0e7ff; }
-      .n { font-size: 14px; font-weight: 700; fill: #fff; }
-      .e { stroke: #475467; stroke-width: 2.2; fill: none; marker-end: url(#a); }
-      .ed { stroke: #98a2b3; stroke-width: 2; fill: none; stroke-dasharray: 6 5; marker-end: url(#ad); }
-      .lbl { font-size: 13px; fill: #344054; }
+      .t { font-size: 20px; font-weight: 700; fill: #101828; }
+      .s { font-size: 15px; fill: #475467; }
+      .w { font-size: 20px; font-weight: 700; fill: #fff; }
+      .ws { font-size: 15px; fill: #eef2ff; }
+      .e { stroke: #475467; stroke-width: 2.4; fill: none; marker-end: url(#a); }
+      .ed { stroke: #98a2b3; stroke-width: 2.2; fill: none; stroke-dasharray: 7 6; marker-end: url(#a); }
+      .lbl { font-size: 14px; fill: #344054; }
     </style>
   </defs>
-
-  <rect width="1600" height="1040" fill="#f8fafc"/>
+  <rect width="1600" height="900" fill="#f8fafc"/>
   <text x="60" y="58" font-size="30" font-weight="800" fill="#101828">Change Impact Predictor: system architecture</text>
-  <text x="60" y="88" class="s" font-size="17">One change in, every knock-on effect out. Deterministic ripple engine for the facts, an LLM (Claude) for the explanation.</text>
-
-  <!-- Layer bands -->
-  <rect x="40" y="115" width="1520" height="120" rx="16" fill="#eef2ff"/>
-  <text x="60" y="140" class="layer">PRESENTATION</text>
-  <rect x="40" y="250" width="1520" height="120" rx="16" fill="#f0f9ff"/>
-  <text x="60" y="275" class="layer">API LAYER (SPRING BOOT REST)</text>
-  <rect x="40" y="385" width="1520" height="120" rx="16" fill="#f5f3ff"/>
-  <text x="60" y="410" class="layer">SERVICE LAYER</text>
-  <rect x="40" y="520" width="1060" height="200" rx="16" fill="#ecfdf3"/>
-  <text x="60" y="545" class="layer">IMPACT ENGINE (DETERMINISTIC)</text>
-  <rect x="1115" y="520" width="445" height="335" rx="16" fill="#fff7ed"/>
-  <text x="1135" y="545" class="layer">AI ADVISOR LAYER</text>
-  <rect x="40" y="735" width="1060" height="120" rx="16" fill="#f2f4f7"/>
-  <text x="60" y="760" class="layer">DATA LAYER</text>
-  <rect x="40" y="870" width="1520" height="130" rx="16" fill="#ffffff" stroke="#e4e7ec"/>
-  <text x="60" y="895" class="layer">EXTERNAL SYSTEMS</text>
+  <text x="60" y="90" class="s" font-size="17">One Spring Boot app. Plain Java works out the facts; an LLM (Claude) only explains them, with rule-based advice as the fallback.</text>
 
   <!-- Presentation -->
+  <rect x="40" y="115" width="1520" height="120" rx="16" fill="#eef2ff"/>
+  <text x="60" y="140" class="layer">PRESENTATION</text>
   <rect x="470" y="150" width="660" height="70" rx="12" fill="#3b5bdb"/>
-  <text x="800" y="180" text-anchor="middle" class="w">Web UI (static HTML/JS served by Spring Boot)</text>
-  <text x="800" y="204" text-anchor="middle" class="ws">"What if I leave on Dec 25 instead of Dec 24?"  ·  options  ·  ripple map</text>
+  <text x="800" y="180" text-anchor="middle" class="w">Web page (index.html, served by the app)</text>
+  <text x="800" y="205" text-anchor="middle" class="ws">pick a change  ·  compare options  ·  ripple map  ·  affected bookings</text>
 
   <!-- API -->
-  <rect x="190" y="285" width="380" height="70" rx="12" fill="#fff" stroke="#7dd3fc" stroke-width="2"/>
-  <text x="380" y="314" text-anchor="middle" class="t">Impact controller</text>
-  <text x="380" y="338" text-anchor="middle" class="s">POST /api/impact · GET /api/ai/status</text>
-  <rect x="610" y="285" width="380" height="70" rx="12" fill="#fff" stroke="#7dd3fc" stroke-width="2"/>
-  <text x="800" y="314" text-anchor="middle" class="t">Itinerary controller</text>
-  <text x="800" y="338" text-anchor="middle" class="s">GET /api/itineraries[/{id}]</text>
-  <rect x="1030" y="285" width="380" height="70" rx="12" fill="#fff" stroke="#7dd3fc" stroke-width="2"/>
-  <text x="1220" y="314" text-anchor="middle" class="t">Validation + error handling</text>
-  <text x="1220" y="338" text-anchor="middle" class="s">Bean Validation · RFC 9457 problem details</text>
+  <rect x="40" y="255" width="1520" height="120" rx="16" fill="#f0f9ff"/>
+  <text x="60" y="280" class="layer">REST API</text>
+  <rect x="470" y="290" width="660" height="70" rx="12" fill="#fff" stroke="#7dd3fc" stroke-width="2"/>
+  <text x="800" y="320" text-anchor="middle" class="t">ImpactController</text>
+  <text x="800" y="345" text-anchor="middle" class="s">GET /api/trips/{id} · POST /api/impact · GET /api/ai · validation + 404/400 problem details</text>
 
   <!-- Service -->
-  <rect x="190" y="420" width="800" height="70" rx="12" fill="#fff" stroke="#c4b5fd" stroke-width="2"/>
-  <text x="590" y="449" text-anchor="middle" class="t">Impact service (orchestrator)</text>
-  <text x="590" y="473" text-anchor="middle" class="s">builds scenarios: the change you asked for + the other way to do it (e.g. shift whole trip)</text>
+  <rect x="40" y="395" width="1060" height="300" rx="16" fill="#ecfdf3"/>
+  <text x="60" y="420" class="layer">IMPACT SERVICE (DETERMINISTIC, UNIT-TESTED)</text>
+  <rect x="70" y="440" width="230" height="110" rx="12" fill="#12b76a"/>
+  <text x="185" y="478" text-anchor="middle" class="w">1 · Propagate</text>
+  <text x="185" y="503" text-anchor="middle" class="ws">each booking's link</text>
+  <text x="185" y="524" text-anchor="middle" class="ws">to the moved flights</text>
+  <rect x="325" y="440" width="230" height="110" rx="12" fill="#12b76a"/>
+  <text x="440" y="478" text-anchor="middle" class="w">2 · Resolve</text>
+  <text x="440" y="503" text-anchor="middle" class="ws">try slots, skip sold out,</text>
+  <text x="440" y="524" text-anchor="middle" class="ws">closed or clashing</text>
+  <rect x="580" y="440" width="230" height="110" rx="12" fill="#12b76a"/>
+  <text x="695" y="478" text-anchor="middle" class="w">3 · Price</text>
+  <text x="695" y="503" text-anchor="middle" class="ws">change fees + price</text>
+  <text x="695" y="524" text-anchor="middle" class="ws">difference / credit</text>
+  <rect x="835" y="440" width="240" height="110" rx="12" fill="#12b76a"/>
+  <text x="955" y="478" text-anchor="middle" class="w">4 · Compare</text>
+  <text x="955" y="503" text-anchor="middle" class="ws">asked-for change vs</text>
+  <text x="955" y="524" text-anchor="middle" class="ws">shifting the whole trip</text>
+  <path class="e" d="M300,495 L322,495"/>
+  <path class="e" d="M555,495 L577,495"/>
+  <path class="e" d="M810,495 L832,495"/>
+  <rect x="70" y="575" width="1005" height="95" rx="12" fill="#fff" stroke="#a6f4c5" stroke-width="2"/>
+  <text x="95" y="610" class="t">Links: OUTBOUND · RETURN · PICKUP · DROPOFF · STAY · DURING_TRIP</text>
+  <text x="95" y="640" class="s">Pickup follows landing, drop-off precedes take-off, hotel spans arrival→departure, dinners and shows must fit inside the trip.</text>
 
-  <!-- Engine pipeline -->
-  <rect x="70" y="565" width="235" height="130" rx="12" fill="#12b76a"/>
-  <text x="187" y="600" text-anchor="middle" class="w">① Dependency</text>
-  <text x="187" y="624" text-anchor="middle" class="w">graph</text>
-  <text x="187" y="652" text-anchor="middle" class="ws" fill="#dcfce7">DAG of bookings,</text>
-  <text x="187" y="672" text-anchor="middle" class="ws" fill="#dcfce7">topological order</text>
+  <!-- AI -->
+  <rect x="1120" y="395" width="440" height="300" rx="16" fill="#fff7ed"/>
+  <text x="1140" y="420" class="layer">AI ADVICE</text>
+  <rect x="1145" y="440" width="390" height="110" rx="12" fill="#f79009"/>
+  <text x="1340" y="478" text-anchor="middle" class="w">LlmClient (Claude)</text>
+  <text x="1340" y="503" text-anchor="middle" class="ws">Anthropic Java SDK, structured output:</text>
+  <text x="1340" y="524" text-anchor="middle" class="ws">headline · summary · recommendation</text>
+  <rect x="1145" y="575" width="390" height="95" rx="12" fill="#fff" stroke="#fdb022" stroke-width="2"/>
+  <text x="1340" y="612" text-anchor="middle" class="t">Rule-based advice</text>
+  <text x="1340" y="640" text-anchor="middle" class="s">used when there is no API key or the call fails</text>
+  <path class="e" d="M1075,495 L1142,495"/>
+  <text x="1083" y="485" class="lbl">facts</text>
+  <path class="ed" d="M1340,550 L1340,572"/>
 
-  <rect x="325" y="565" width="235" height="130" rx="12" fill="#12b76a"/>
-  <text x="442" y="600" text-anchor="middle" class="w">② Ripple</text>
-  <text x="442" y="624" text-anchor="middle" class="w">propagation</text>
-  <text x="442" y="652" text-anchor="middle" class="ws" fill="#dcfce7">follows / check-in /</text>
-  <text x="442" y="672" text-anchor="middle" class="ws" fill="#dcfce7">after-arrival rules</text>
+  <!-- Data / external -->
+  <rect x="40" y="715" width="1060" height="150" rx="16" fill="#f2f4f7"/>
+  <text x="60" y="740" class="layer">DATA</text>
+  <rect x="70" y="760" width="1005" height="80" rx="12" fill="#fff" stroke="#d0d5dd" stroke-width="2"/>
+  <text x="95" y="795" class="t">data/trips.json</text>
+  <text x="95" y="822" class="s">trip, 9 bookings, change policies and each supplier's other slots (Christmas closures, surcharges, New Year's rates)</text>
+  <rect x="1120" y="715" width="440" height="150" rx="16" fill="#fff" stroke="#e4e7ec"/>
+  <text x="1140" y="740" class="layer">EXTERNAL</text>
+  <rect x="1145" y="760" width="390" height="80" rx="12" fill="#101828"/>
+  <text x="1340" y="795" text-anchor="middle" class="w">Anthropic API</text>
+  <text x="1340" y="820" text-anchor="middle" class="ws">model claude-opus-5-5 (configurable)</text>
 
-  <rect x="580" y="565" width="235" height="130" rx="12" fill="#12b76a"/>
-  <text x="697" y="600" text-anchor="middle" class="w">③ Slot</text>
-  <text x="697" y="624" text-anchor="middle" class="w">resolution</text>
-  <text x="697" y="652" text-anchor="middle" class="ws" fill="#dcfce7">availability, closures,</text>
-  <text x="697" y="672" text-anchor="middle" class="ws" fill="#dcfce7">clash detection</text>
-
-  <rect x="835" y="565" width="235" height="130" rx="12" fill="#12b76a"/>
-  <text x="952" y="600" text-anchor="middle" class="w">④ Cost</text>
-  <text x="952" y="624" text-anchor="middle" class="w">model</text>
-  <text x="952" y="652" text-anchor="middle" class="ws" fill="#dcfce7">change fees, fare and</text>
-  <text x="952" y="672" text-anchor="middle" class="ws" fill="#dcfce7">rate differences</text>
-
-  <path class="e" d="M305,630 L323,630"/>
-  <path class="e" d="M560,630 L578,630"/>
-  <path class="e" d="M815,630 L833,630"/>
-
-  <!-- AI layer -->
-  <rect x="1140" y="565" width="395" height="70" rx="12" fill="#f79009"/>
-  <text x="1337" y="594" text-anchor="middle" class="w">Advisor router</text>
-  <text x="1337" y="618" text-anchor="middle" class="ws" fill="#fff4e5">LLM if a key is set, otherwise rules</text>
-  <rect x="1140" y="660" width="190" height="105" rx="12" fill="#fff" stroke="#f79009" stroke-width="2"/>
-  <text x="1235" y="690" text-anchor="middle" class="t">LLM advisor</text>
-  <text x="1235" y="714" text-anchor="middle" class="s">Anthropic Java SDK</text>
-  <text x="1235" y="734" text-anchor="middle" class="s">structured JSON out</text>
-  <text x="1235" y="754" text-anchor="middle" class="s">explains, recommends</text>
-  <rect x="1345" y="660" width="190" height="105" rx="12" fill="#fff" stroke="#f79009" stroke-width="2"/>
-  <text x="1440" y="690" text-anchor="middle" class="t">Rule-based</text>
-  <text x="1440" y="714" text-anchor="middle" class="s">deterministic text</text>
-  <text x="1440" y="734" text-anchor="middle" class="s">works offline</text>
-  <text x="1440" y="754" text-anchor="middle" class="s">automatic fallback</text>
-  <text x="1440" y="795" text-anchor="middle" class="lbl">LLM error, timeout or</text>
-  <text x="1440" y="815" text-anchor="middle" class="lbl">refusal → rule-based</text>
-  <path class="e" d="M1290,635 L1250,658"/>
-  <path class="e" d="M1385,635 L1425,658"/>
-
-  <!-- Data layer -->
-  <rect x="190" y="770" width="380" height="70" rx="12" fill="#fff" stroke="#98a2b3" stroke-width="2"/>
-  <text x="380" y="799" text-anchor="middle" class="t">Itinerary repository</text>
-  <text x="380" y="823" text-anchor="middle" class="s">bookings, policies, dependency edges</text>
-  <rect x="610" y="770" width="380" height="70" rx="12" fill="#fff" stroke="#98a2b3" stroke-width="2"/>
-  <text x="800" y="799" text-anchor="middle" class="t">Availability repository</text>
-  <text x="800" y="823" text-anchor="middle" class="s">alternative slots, prices, closures</text>
-
-  <!-- External -->
-  <rect x="190" y="910" width="800" height="70" rx="12" fill="#fff" stroke="#d0d5dd" stroke-width="2" stroke-dasharray="7 5"/>
-  <text x="590" y="939" text-anchor="middle" class="t">Supplier APIs (future): airline, hotel, transfer, restaurant, ticketing</text>
-  <text x="590" y="963" text-anchor="middle" class="s">today: sample JSON behind the same repository interfaces</text>
-  <rect x="1140" y="910" width="395" height="70" rx="12" fill="#101828"/>
-  <text x="1337" y="939" text-anchor="middle" class="w">Anthropic API</text>
-  <text x="1337" y="963" text-anchor="middle" class="ws" fill="#d0d5dd">Claude (claude-opus-5-5, configurable)</text>
-
-  <!-- Flows -->
-  <path class="e" d="M600,220 L360,283"/>
-  <text x="455" y="248" text-anchor="end" class="lbl">1. change request</text>
-  <path class="e" d="M440,283 L680,222"/>
-  <text x="580" y="268" class="lbl">5. impact report (JSON)</text>
-  <path class="e" d="M380,355 L380,418"/>
-  <text x="390" y="392" class="lbl">2. validated</text>
-  <path class="e" d="M450,490 L300,563"/>
-  <text x="392" y="534" class="lbl">3. simulate each scenario</text>
-  <path class="e" d="M187,695 L300,768"/>
-  <path class="e" d="M697,695 L780,768"/>
-  <text x="755" y="738" class="lbl">supplier options</text>
-  <path class="e" d="M990,455 C1160,455 1300,470 1330,563"/>
-  <text x="1040" y="445" class="lbl">4. scenarios + totals → advice</text>
-  <path class="e" d="M1235,765 L1235,908"/>
-  <path class="ed" d="M800,840 L700,908"/>
-  <path class="ed" d="M380,840 L480,908"/>
+  <path class="e" d="M800,220 L800,287"/>
+  <path class="e" d="M800,360 L800,392"/>
+  <path class="e" d="M572,760 L572,672"/>
+  <path class="e" d="M1340,670 L1340,757"/>
 </svg>

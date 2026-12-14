@@ -1,18 +1,18 @@
 # Change Impact Predictor
 
-**One small change. Every knock-on effect.**
+**Moving your flight by one day takes one click. Fixing the five bookings it quietly breaks doesn't.**
 
 People change one thing in a plan and forget what else depends on it. Move a flight by a day and the hotel's first night is wasted, the airport pickup is at the wrong time, the dinner reservation is for a day you are not there, and the show tickets clash with something else. This app predicts all of that before you make the change, prices it, and shows you your options.
 
-The demo trip is *Christmas in New York*. The question is: **"What if I leave on Dec 25 instead of Dec 24?"**
+The demo trip is *Christmas in New York*: leave on **Dec 25 instead of Dec 24**.
 
 ![Frontend: leave on Dec 25 instead of Dec 24](docs/screenshot.png)
 
-- **Java 21 + Spring Boot 3.5** REST API (controllers, service layer, DTOs, Bean Validation, RFC 9457 problem details)
-- **Deterministic impact engine** built on a dependency graph of bookings: the numbers are reproducible and unit-tested
+- **Java 21 + Spring Boot 3.5** REST API: one controller, one service, a few records
+- **Deterministic ripple logic** in plain Java: every booking is linked to a flight, so the numbers are reproducible and unit-tested
 - **Claude LLM** (Anthropic Java SDK, `claude-opus-5-5` by default) explains the ripple and recommends an option
 - **Rule-based fallback** so the app works end to end with no API key
-- **Static web page** served by Spring Boot: pick a change, compare options, see the ripple map
+- **One web page** served by Spring Boot: pick a change, compare options, see the ripple map
 
 ---
 
@@ -45,7 +45,7 @@ cd change_impact_predictor
 
 Open **http://localhost:8080** and click *Leave on Dec 25 instead of Dec 24*.
 
-Run the tests (32 JUnit 5 / Mockito / MockMvc tests):
+Run the tests (13 JUnit 5 / Mockito / MockMvc tests):
 
 ```bash
 ./mvnw test
@@ -71,9 +71,23 @@ export ANTHROPIC_API_KEY=sk-ant-...      # from console.anthropic.com
 |---|---|---|
 | `impact.llm.enabled` | `IMPACT_LLM_ENABLED` | `true` (only takes effect when a key is set) |
 | `impact.llm.model` | `IMPACT_LLM_MODEL` | `claude-opus-5-5` |
-| `impact.llm.max-tokens` | | `16000` |
-| `impact.llm.timeout` | | `90s` |
 | `server.port` | `PORT` | `8080` |
+
+---
+
+## The code
+
+Five Java files in `com.chaitra.changeimpact`, one JSON file, one HTML page.
+
+| File | What it does |
+|---|---|
+| `ImpactController` | The REST API: three endpoints, request validation, 404 for an unknown trip |
+| `ImpactService` | All the logic: propagate the change, pick replacement slots, price them, compare scenarios, rule-based advice |
+| `LlmClient` | Asks Claude to explain the result; returns nothing when there is no key or the call fails |
+| `Trip` | Records for the trip, its bookings, each booking's `Link` to the flights and the supplier's other slots |
+| `ImpactReport` | Records for the request and the response |
+| `data/trips.json` | The sample trip: 9 bookings, change policies and alternative slots |
+| `static/index.html` | The page (HTML, CSS and JavaScript in one file) |
 
 ---
 
@@ -81,11 +95,9 @@ export ANTHROPIC_API_KEY=sk-ant-...      # from console.anthropic.com
 
 | Method | Path | Purpose |
 |---|---|---|
-| `POST` | `/api/impact` | Predict the ripple of one change and compare it with the alternative way of making it |
-| `GET` | `/api/itineraries` | List trips |
-| `GET` | `/api/itineraries/{id}` | One trip with its bookings and dependency edges |
-| `GET` | `/api/change-types` | Supported changes |
-| `GET` | `/api/ai/status` | Which advisor is active (`LLM` + model, or `RULE_BASED`) |
+| `POST` | `/api/impact` | Predict the ripple of moving the flights and compare it with the other way of doing it |
+| `GET` | `/api/trips/{id}` | One trip with its bookings |
+| `GET` | `/api/ai` | Which advisor answers: `LLM` + model, or `RULES` |
 | `GET` | `/actuator/health` | Health check |
 
 ### `POST /api/impact`
@@ -93,54 +105,51 @@ export ANTHROPIC_API_KEY=sk-ant-...      # from console.anthropic.com
 ```bash
 curl -s -X POST http://localhost:8080/api/impact \
   -H 'Content-Type: application/json' \
-  -d '{"itineraryId":"nyc-holiday-2026","changeType":"DELAY_DEPARTURE","days":1}'
+  -d '{"tripId":"nyc-holiday-2026","departureShiftDays":1,"returnShiftDays":0}'
 ```
 
 Request
 
 | Field | Type | Rules |
 |---|---|---|
-| `itineraryId` | string | required |
-| `changeType` | enum | `DELAY_DEPARTURE`, `ADVANCE_DEPARTURE`, `DELAY_RETURN`, `ADVANCE_RETURN`, `SHIFT_TRIP` |
-| `days` | int | 1 to 14 |
+| `tripId` | string | required |
+| `departureShiftDays` | int | -14 to 14; days to move the flight out |
+| `returnShiftDays` | int | -14 to 14; days to move the flight home |
+
+When only the departure moves, the response also includes the alternative of shifting the whole trip.
 
 Response (trimmed)
 
 ```json
 {
-  "itineraryId": "nyc-holiday-2026",
-  "changeType": "DELAY_DEPARTURE",
-  "days": 1,
-  "requestedChange": "Leave Fri Dec 25 instead of Thu Dec 24, fly home Wed Dec 30 (as planned).",
   "requested": {
-    "name": "Leave later, keep the return date (1 day)",
-    "affectedCount": 5, "unresolvedCount": 0, "clashesAvoided": 2, "hotelNightsChange": -1,
-    "totalChangeFees": 429, "totalPriceDifference": -249, "totalExtraCost": 180,
+    "name": "Leave later, keep the return date",
+    "description": "Leave Fri Dec 25 instead of Thu Dec 24, fly home Wed Dec 30 (as planned).",
+    "affected": 5, "clashesAvoided": 2, "hotelNightsChange": -1,
+    "changeFees": 429, "priceDifference": -249, "extraCost": 180,
     "impacts": [
       {
-        "bookingId": "DN-1", "name": "Christmas Eve tasting menu for 2", "type": "RESTAURANT",
-        "status": "ALTERNATIVE", "availability": "CONFIRMED",
-        "originalStart": "2026-12-24T19:30:00", "newStart": "2026-12-25T20:00:00",
-        "chosenOption": "Hudson Grill (in your hotel), Christmas prix fixe, Fri Dec 25 20:00",
-        "triggeredBy": ["Flight SB 512 SFO → JFK"],
-        "reasons": ["Flight SB 512 SFO → JFK now gets in Fri Dec 25, 16:35, too late for Thu Dec 24, 19:30."],
-        "rejectedOptions": [{ "label": "The Lantern Room, Fri Dec 25 19:30", "reason": "Closed on Christmas Day" }],
-        "changeFee": 90, "priceDifference": -35, "totalCost": 55,
-        "costNotes": ["Change fee $90.00: Prepaid holiday menu: changes within 14 days forfeit the $90 deposit"]
+        "id": "DN-1", "name": "Christmas Eve tasting menu for 2", "type": "RESTAURANT", "link": "DURING_TRIP",
+        "status": "ALTERNATIVE",
+        "oldStart": "2026-12-24T19:30:00", "newStart": "2026-12-25T20:00:00", "newEnd": "2026-12-25T22:00:00",
+        "choice": "Hudson Grill (in your hotel), Christmas prix fixe, Fri Dec 25 20:00",
+        "reasons": ["You now land Fri Dec 25, 16:35, too late for Thu Dec 24, 19:30.",
+                    "Change fee $90.00: Prepaid holiday menu: changes within 14 days forfeit the $90 deposit"],
+        "skipped": ["The Lantern Room, Fri Dec 25 19:30: Closed on Christmas Day"],
+        "changeFee": 90, "priceDifference": -35, "cost": 55
       }
     ]
   },
-  "alternatives": [ { "name": "Shift the whole trip (1 day)", "totalExtraCost": 844, "...": "..." } ],
+  "alternatives": [ { "name": "Shift the whole trip", "extraCost": 844, "...": "..." } ],
   "advice": {
-    "source": "RULE_BASED", "model": null,
-    "headline": "...", "summary": "...", "recommendation": "Go with \"Leave later, keep the return date (1 day)\" ...",
-    "watchOuts": ["The Lantern Room ... Closed on Christmas Day", "..."]
-  },
-  "generatedAt": "2026-12-14T09:00:00"
+    "source": "RULES", "model": null,
+    "headline": "...", "summary": "...",
+    "recommendation": "Go with \"Leave later, keep the return date\": $180.00 extra, 1 hotel night fewer. ..."
+  }
 }
 ```
 
-Errors are RFC 9457 problem details: `400` with per-field `errors` for validation failures, `404` for an unknown itinerary, `422` if the trip's dependency data is inconsistent (for example a cycle).
+Errors are RFC 9457 problem details: `400` for a request that fails validation, `404` for an unknown trip.
 
 ---
 
@@ -150,20 +159,18 @@ Errors are RFC 9457 problem details: `400` with per-field `errors` for validatio
 
 ```mermaid
 flowchart TD
-    UI["Web UI<br/>(static HTML/JS)"] -->|"1. POST /api/impact<br/>leave Dec 25"| API["REST API<br/>controllers + validation"]
-    API -->|2. ChangeRequest| SVC["Impact service<br/>(orchestrator)"]
-    SVC -->|"3. simulate requested + alternative scenario"| ENG
-    subgraph ENG["Deterministic impact engine"]
-        G["Dependency graph<br/>(DAG, topological order)"] --> R["Ripple propagation<br/>(dependency rules)"]
-        R --> S["Slot resolution<br/>(availability, closures, clashes)"]
-        S --> C["Cost model<br/>(policies, fees, price differences)"]
+    UI["Web page<br/>index.html"] -->|"1. POST /api/impact<br/>leave Dec 25"| API["ImpactController<br/>validation"]
+    API -->|2. ChangeRequest| SVC
+    subgraph SVC["ImpactService (deterministic)"]
+        P["Propagate<br/>each booking's link to the flights"] --> R["Resolve<br/>slots: availability, closures, clashes"]
+        R --> C["Price<br/>fees, price difference, credit"]
+        C --> X["Compare<br/>requested vs whole-trip shift"]
     end
-    ENG <--> DATA[("Itinerary + availability<br/>repositories")]
-    SVC -->|4. scenarios + totals| ROUTER{"Advisor router"}
-    ROUTER -->|key set| LLM["LLM advisor<br/>Anthropic Java SDK"] --> CLAUDE(["Anthropic API<br/>Claude"])
-    ROUTER -->|"no key / error"| RULES["Rule-based advisor"]
-    LLM -.->|any failure| RULES
-    SVC -->|5. ImpactReport JSON| UI
+    DATA[("data/trips.json")] --> SVC
+    X -->|3. scenarios| LLM["LlmClient<br/>Anthropic Java SDK"]
+    LLM --> CLAUDE(["Anthropic API<br/>Claude"])
+    LLM -.->|"no key / any error"| RULES["Rule-based advice"]
+    SVC -->|4. ImpactReport JSON| UI
 ```
 
 ---
@@ -172,47 +179,41 @@ flowchart TD
 
 ### Components and layers
 
-| Layer | Responsibility | Key types |
+| Layer | Responsibility | Where |
 |---|---|---|
-| **Presentation** | Single page served from `static/`. Picks a change, renders options, the ripple map (SVG) and each affected booking | `index.html`, `app.js` |
-| **API** | HTTP contract, request validation, error mapping to problem details | `ImpactController`, `ItineraryController`, `GlobalExceptionHandler`, DTOs in `web.dto` |
-| **Service** | Orchestrates one "what if": loads the trip, runs the requested scenario and its counterpart, asks the advisor, assembles the report | `ImpactService` |
-| **Impact engine** | Pure, deterministic Java. Builds the dependency graph, propagates the change, resolves replacement slots, prices them | `DependencyGraph`, `ImpactEngine` |
-| **AI advisor** | Turns the engine's facts into an explanation and a recommendation. LLM when configured, rules otherwise, automatic fallback | `AdvisorRouter`, `LlmImpactAdvisor`, `RuleBasedImpactAdvisor` |
-| **Data** | Trips (bookings, policies, dependency edges) and supplier availability behind repository interfaces | `ItineraryRepository`, `AvailabilityRepository` (JSON implementations) |
+| **Presentation** | Picks a change, renders the options, the ripple map (SVG) and each affected booking | `static/index.html` |
+| **API** | HTTP contract, validation, problem-detail errors | `ImpactController` |
+| **Logic** | Pure, deterministic Java: propagate, resolve, price, compare, and rule-based advice | `ImpactService` |
+| **AI** | Turns the facts into an explanation and a recommendation | `LlmClient` |
+| **Data** | The trip, its bookings, policies and supplier slots | `data/trips.json`, loaded once at startup |
 
 ### Sequence: "leave on Dec 25"
 
 ```mermaid
 sequenceDiagram
     actor T as Traveller
-    participant UI as Web UI
+    participant UI as Web page
     participant C as ImpactController
     participant S as ImpactService
-    participant E as ImpactEngine
-    participant D as Repositories
-    participant A as AdvisorRouter
-    participant L as LLM (Claude)
+    participant L as LlmClient
+    participant A as Anthropic API
 
     T->>UI: Click "Leave on Dec 25 instead of Dec 24"
-    UI->>C: POST /api/impact {DELAY_DEPARTURE, days: 1}
+    UI->>C: POST /api/impact {departureShiftDays: 1, returnShiftDays: 0}
     C->>C: @Valid ChangeRequest
     C->>S: analyze(request)
-    S->>D: findById("nyc-holiday-2026")
-    loop requested scenario, then SHIFT_TRIP counterpart
-        S->>E: simulate(trip, change, days, now)
-        E->>E: topological walk of the booking graph
-        E->>D: findOptions(booking) for each moved booking
-        E-->>S: ScenarioResult (impacts, fees, totals)
+    loop requested change, then whole-trip shift
+        S->>S: propagate, resolve, price
     end
-    S->>A: advise(scenarios)
+    S->>L: advise(trip, scenarios)
     alt ANTHROPIC_API_KEY set
-        A->>L: messages.create (system prompt + scenario JSON, structured output)
-        L-->>A: {headline, summary, recommendation, watchOuts}
-    else no key, or any LLM error
-        A->>A: rule-based advice
+        L->>A: messages.create (system prompt + scenario JSON, structured output)
+        A-->>L: {headline, summary, recommendation}
+        L-->>S: Advice
+    else no key, or any error
+        L-->>S: empty
+        S->>S: rule-based advice
     end
-    A-->>S: Advice
     S-->>C: ImpactReport
     C-->>UI: 200 JSON
     UI-->>T: Options, ripple map, affected bookings
@@ -220,100 +221,80 @@ sequenceDiagram
 
 ### How the ripple is computed
 
-1. **Roots.** The change type decides which flights move: `DELAY_DEPARTURE` shifts the outbound flight, `SHIFT_TRIP` shifts both.
-2. **Graph.** Each edge `source → target` has a relation:
+Every booking has a `link` that says how it hangs off the two flights. That is the whole dependency graph.
 
-   | Relation | Meaning | Example |
-   |---|---|---|
-   | `FOLLOWS_END` | starts a fixed offset after the source ends, moves with it | pickup 40 min after landing |
-   | `PRECEDES_START` | starts a fixed offset before the source starts | drop-off 2.5 h before take-off |
-   | `CHECK_IN_ON_ARRIVAL` | start date = arrival date | hotel check-in |
-   | `CHECK_OUT_ON_DEPARTURE` | end date = departure date | hotel check-out |
-   | `AFTER_ARRIVAL` | must start N min after arrival; moves by whole days only if violated | dinner, show, rental car |
-   | `BEFORE_DEPARTURE` | must end N min before departure | rental car return |
+| Link | Rule when a flight moves | Example |
+|---|---|---|
+| `OUTBOUND` / `RETURN` | the flights themselves; they move by the requested days | SFO → JFK |
+| `PICKUP` | moves with the landing time | pickup 40 min after landing |
+| `DROPOFF` | moves with the take-off time | drop-off 2.5 h before the flight home |
+| `STAY` | check-in on arrival day, check-out on departure day | hotel |
+| `DURING_TRIP` | must fit between landing + N min and take-off − N min; moves by whole days only if it no longer fits | dinner, show, rental car |
 
-3. **Dry run.** A first pass works out where the rules alone push each booking. Anything that stays put is a fixed point the traveller is committed to.
-4. **Placement.** A second pass walks the graph in topological order (ties broken chronologically). For each booking that must move it tries the rule-based slot, then the supplier's other options, and skips any that are **unavailable** (sold out, closed on Christmas), **break a dependency rule**, or **clash** with something the traveller is already doing (30-minute travel buffer). That is how the show avoids both the lights tour and the rescheduled pickup.
-5. **Pricing.** Change fee from the supplier policy (free-change window measured against an injected `Clock`), plus the price difference; cheaper fares that are not refundable become credit and count as $0.
-6. **Scenarios.** The same engine runs for the requested change and its counterpart, so the options are compared on identical rules.
+1. **Propagate.** Apply each booking's link to the moved flights to get where it now has to be. Bookings that stay put are things the traveller is already committed to.
+2. **Resolve.** Earliest booking first, try the slot the rule asks for, then the supplier's other slots. Skip any that are **unavailable** (sold out, closed on Christmas), **break the link**, or **clash** with something the traveller is doing (30-minute travel buffer). That is how the show avoids both the lights tour and the rescheduled pickup.
+3. **Price.** Change fee from the supplier policy (free-change window measured against an injected `Clock`) plus the price difference. A cheaper fare that is not refundable becomes credit and counts as $0.
+4. **Compare.** The same code runs for the requested change and the whole-trip shift, so the options are compared on identical rules.
 
 ### Data model
 
 ```mermaid
 classDiagram
-    class Itinerary {
-        id, title, traveller, destination
-        outboundFlightId, returnFlightId
+    class Trip {
+        id, title, destination
     }
     class Booking {
         id, type, name, provider
-        start, end, price, confirmationCode
+        start, end, price
+        link, minutes
+        changeFee, freeChangeDays, refundsDifference, policy
     }
-    class CancellationPolicy {
-        freeChangeHoursBefore
-        changeFee, cancellationFee
-        refundsPriceDifference
+    class Slot {
+        label, start, end, price
+        available, note
     }
-    class Dependency {
-        source, target
-        relation, minutes
-    }
-    class AvailabilityOption {
-        bookingId, label, provider
-        start, end, price, available, note
-    }
-    class ScenarioResult {
-        changeType, days
-        totalChangeFees, totalPriceDifference, totalExtraCost
-        hotelNightsChange, clashesAvoided
+    class Scenario {
+        name, description
+        affected, clashesAvoided, hotelNightsChange
+        changeFees, priceDifference, extraCost
     }
     class BookingImpact {
-        status, availability
-        newStart, newEnd, chosenOption
-        reasons, rejectedOptions
-        changeFee, priceDifference, totalCost
+        status, oldStart, newStart, newEnd, choice
+        reasons, skipped
+        changeFee, priceDifference, cost
     }
-    Itinerary "1" *-- "many" Booking
-    Itinerary "1" *-- "many" Dependency
-    Booking "1" *-- "1" CancellationPolicy
-    Booking "1" o-- "many" AvailabilityOption : alternatives
-    ScenarioResult "1" *-- "many" BookingImpact
+    class Advice {
+        source, model
+        headline, summary, recommendation
+    }
+    Trip "1" *-- "many" Booking
+    Booking "1" *-- "many" Slot : options
+    Scenario "1" *-- "many" BookingImpact
 ```
-
-Sample data lives in `src/main/resources/data/`: `itineraries.json` (9 bookings, 12 dependency edges) and `availability.json` (Christmas closures, holiday surcharges, New Year's Eve pricing).
 
 ### Design decisions and trade-offs
 
-**Facts from code, explanation from the LLM.** Prices, availability and clashes must be right and repeatable, so they come from a deterministic engine with unit tests. Claude receives those facts as JSON and is told never to invent numbers; it adds the human part: what matters, the trade-off, a recommendation. Structured outputs pin its answer to a JSON schema, so it always parses.
+**Simple on purpose.** One controller, one service, one LLM client. A booking's dependency on the trip is a single `link` field instead of a separate graph, because every booking in a trip ultimately depends on when you land and when you leave. If plans grow (bookings that depend on other bookings, multi-city trips), the next step is a real graph with a topological walk, and only `ImpactService` changes.
 
-**Graceful degradation.** The LLM is optional. With no key, the Claude beans are never created and the rule-based advisor answers. With a key, any error (timeout, rate limit, refusal, malformed output) falls back to rule-based advice and the response says why. The request never fails because the LLM did. Server-side model fallbacks are enabled for refusals.
+**Facts from code, explanation from the LLM.** Prices, availability and clashes must be right and repeatable, so they come from plain Java with unit tests. Claude receives those facts as JSON and is told never to invent numbers; it adds the human part: what matters, the trade-off, a recommendation. Structured output pins its answer to a JSON schema, so it always parses, and server-side model fallbacks handle refusals.
 
-**Ports for real booking systems.** `ItineraryRepository` and `AvailabilityRepository` are interfaces. Production implementations would call airline shopping APIs (NDC/GDS), hotel channel managers, transfer and restaurant reservation systems, and ticketing. Each adapter maps supplier data to `AvailabilityOption`; the engine does not change.
+**Graceful degradation.** The LLM is optional. With no key, `LlmClient` returns nothing and the rule-based advice answers. With a key, any error (timeout, rate limit, malformed output) does the same. A request never fails because the LLM did.
 
-**Scaling.** The engine is stateless and CPU-light (a trip has tens of bookings), so the API scales horizontally behind a load balancer. The slow parts are supplier lookups and the LLM call:
-- fetch supplier options for all moved bookings in parallel, with per-supplier timeouts and circuit breakers;
-- cache availability for a few minutes per (supplier, product, date), since dozens of users ask about the same Christmas dates;
-- cache LLM advice by a hash of the scenario facts, and use prompt caching for the fixed system prompt;
-- for very large plans (events, group travel), run the LLM step asynchronously and stream it to the page.
+**Real booking systems.** Today the data is one JSON file. In production the loader would be replaced by calls to airline shopping APIs (NDC/GDS), hotel channel managers, transfer, restaurant and ticketing systems, each mapped to `Booking` and `Slot`. The ripple logic does not change.
 
-**Consistency.** This service only predicts. Actually rebooking is a distributed transaction across suppliers that cannot be rolled back, so it would be a separate saga: hold or price-lock each new slot, confirm all, then cancel the old ones, with compensation steps if any confirmation fails.
+**Scaling.** The logic is stateless and CPU-light (a trip has tens of bookings), so the app scales horizontally. The slow parts in production would be supplier lookups and the LLM call: fetch supplier slots in parallel with timeouts, cache availability for a few minutes per supplier and date, and cache advice by a hash of the scenario facts.
 
-**Time.** All times are local to each place (a flight's arrival is in New York time), and "now" comes from an injected `Clock`, so fee windows are testable.
+**Consistency.** This service only predicts. Actually rebooking is a distributed transaction across suppliers that cannot be rolled back, so it would be a separate saga: price-lock each new slot, confirm all, then cancel the old ones, with compensation if a step fails.
 
-**Security.** The API key is read from the environment by the SDK, never from config files or the browser. Requests are validated before they reach the service. In production the trip endpoints would sit behind authentication, with per-user rate limits on `/api/impact` since each call can cost an LLM request.
+**Time.** Times are local to each place, and "now" comes from an injected `Clock`, so fee windows are testable.
+
+**Security.** The API key is read from the environment, never from config files or the browser. Requests are validated before they reach the service. In production the endpoints would sit behind authentication, with per-user rate limits on `/api/impact` since each call can cost an LLM request.
 
 **What it does not do yet.** No time zones beyond local times, no multi-traveller trips, availability is a snapshot, and it suggests rather than books.
 
-### Code organisation
-
-| Package | Layer |
-|---|---|
-| `web`, `web.dto` | API |
-| `service` | Service |
-| `engine`, `engine.model` | Impact engine |
-| `advisor`, `config` | AI advisor and wiring |
-| `repository`, `domain` | Data |
-
 ### Tests
 
-`./mvnw test` runs 32 tests: graph ordering and cycle detection, the full Dec 24 → Dec 25 ripple (each booking, clashes, totals), the whole-trip shift, free-change windows, the rule-based advisor, LLM fallback routing (Mockito), the LLM prompt contents, the service orchestration (Mockito), the controller contract and validation (`@WebMvcTest`), and a full Spring Boot run against the sample data.
+`./mvnw test` runs 13 tests:
+
+- `ImpactServiceTest` (Mockito for the LLM client, fixed clock): the full Dec 24 → Dec 25 ripple (each booking, both clashes, totals), the whole-trip shift, free-change windows, flying home later, rule-based advice, using the LLM's advice when it answers, unknown trip, no change.
+- `ImpactControllerTest` (full Spring Boot with MockMvc): the trip, the impact endpoint, validation errors, 404, and the AI mode.

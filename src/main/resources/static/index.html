@@ -4,7 +4,110 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Change Impact Predictor</title>
-    <link rel="stylesheet" href="styles.css">
+    <style>
+    :root {
+        --bg: #f6f7fb;
+        --card: #ffffff;
+        --ink: #1c2233;
+        --muted: #667085;
+        --line: #e4e7ef;
+        --accent: #3b5bdb;
+        --accent-soft: #edf2ff;
+        --MOVED: #3b82f6;
+        --ALTERNATIVE: #f59e0b;
+        --UNRESOLVED: #e03131;
+        --UNAFFECTED: #adb5bd;
+        --good: #2b8a3e;
+        --bad: #c92a2a;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    }
+    
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.45; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    h1, h2, h3 { margin: 0 0 6px; line-height: 1.2; }
+    h2 { font-size: 1.15rem; }
+    .muted { color: var(--muted); margin: 0 0 12px; }
+    .small { font-size: .82rem; }
+    
+    .hero { background: linear-gradient(135deg, #1e2a5a, #3b5bdb 60%, #5c7cfa); color: #fff; padding: 36px 0 30px; margin-bottom: 22px; }
+    .hero h1 { font-size: 2rem; }
+    .hero .lede { max-width: 680px; opacity: .9; margin: 8px 0 14px; }
+    .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .8; margin: 0 0 6px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .18); font-size: .8rem; }
+    
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+    .panel-head { display: flex; justify-content: space-between; align-items: flex-start; }
+    
+    .timeline { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+    .timeline li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: .9rem; }
+    .timeline .when { color: var(--muted); font-size: .8rem; }
+    .type { font-size: .68rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+    
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+    .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: .88rem; }
+    .chip.active, .chip:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .change-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .change-form label { display: flex; flex-direction: column; font-size: .8rem; color: var(--muted); gap: 4px; }
+    select, input { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; min-width: 120px; }
+    button.primary { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 20px; font-weight: 600; cursor: pointer; font-size: .95rem; }
+    button.primary:disabled { opacity: .6; cursor: wait; }
+    .preview { margin: 12px 0 0; font-weight: 600; }
+    .error { color: var(--bad); margin: 10px 0 0; }
+    
+    .advice { border-left: 5px solid var(--accent); }
+    .advice h3 { font-size: 1.15rem; margin-bottom: 10px; }
+    .advice .src { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+    .advice .rec { background: var(--accent-soft); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+    .advice ul { margin: 6px 0 0; padding-left: 18px; color: #444; font-size: .9rem; }
+    
+    .scenarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .scenario { border: 2px solid var(--line); border-radius: 12px; padding: 14px 16px; cursor: pointer; transition: border-color .15s; position: relative; }
+    .scenario.selected { border-color: var(--accent); background: #fafbff; }
+    .scenario .tag { position: absolute; top: 12px; right: 12px; font-size: .7rem; background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 999px; }
+    .scenario h3 { font-size: 1rem; padding-right: 80px; }
+    .scenario .desc { color: var(--muted); font-size: .88rem; margin: 2px 0 10px; }
+    .scenario .big { font-size: 1.8rem; font-weight: 700; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: .85rem; margin-top: 8px; }
+    .stats span:nth-child(odd) { color: var(--muted); }
+    
+    .ripple svg { width: 100%; height: auto; display: block; }
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: .8rem; color: var(--muted); margin-top: 8px; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .dot.MOVED { background: var(--MOVED); }
+    .dot.ALTERNATIVE { background: var(--ALTERNATIVE); }
+    .dot.UNRESOLVED { background: var(--UNRESOLVED); }
+    .dot.UNAFFECTED { background: var(--UNAFFECTED); }
+    
+    .impacts { display: grid; gap: 12px; }
+    .impact { border: 1px solid var(--line); border-left: 5px solid var(--UNAFFECTED); border-radius: 10px; padding: 12px 16px; }
+    .impact.MOVED { border-left-color: var(--MOVED); }
+    .impact.ALTERNATIVE { border-left-color: var(--ALTERNATIVE); }
+    .impact.UNRESOLVED { border-left-color: var(--UNRESOLVED); }
+    .impact-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .pill { font-size: .72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; color: #fff; }
+    .pill.MOVED { background: var(--MOVED); }
+    .pill.ALTERNATIVE { background: var(--ALTERNATIVE); }
+    .pill.UNRESOLVED { background: var(--UNRESOLVED); }
+    .cost { font-weight: 700; white-space: nowrap; }
+    .cost.up { color: var(--bad); }
+    .cost.down { color: var(--good); }
+    .move { margin: 6px 0; font-size: .92rem; }
+    .move s { color: var(--muted); }
+    .why { margin: 6px 0; padding-left: 18px; font-size: .88rem; }
+    .skipped { font-size: .84rem; color: var(--muted); margin: 6px 0; }
+    .skipped div::before { content: "\2715  "; color: var(--bad); }
+    .notes { font-size: .82rem; color: #555; margin-top: 6px; }
+    .others { font-size: .82rem; color: var(--muted); margin-top: 4px; }
+    .unaffected { margin-top: 14px; font-size: .9rem; }
+    .unaffected summary { cursor: pointer; color: var(--muted); }
+    
+    footer { padding: 10px 20px 40px; }
+    
+    @media (max-width: 640px) {
+        .hero h1 { font-size: 1.5rem; }
+    }
+    </style>
 </head>
 <body>
 <header class="hero">
@@ -17,33 +120,28 @@
 </header>
 
 <main class="wrap">
-    <section class="panel" id="trip-panel">
-        <div class="panel-head">
-            <div>
-                <h2 id="trip-title">Loading trip…</h2>
-                <p id="trip-sub" class="muted"></p>
-            </div>
-        </div>
+    <section class="panel">
+        <h2 id="trip-title">Loading trip…</h2>
+        <p id="trip-sub" class="muted"></p>
         <ol id="timeline" class="timeline"></ol>
     </section>
 
-    <section class="panel change-panel">
+    <section class="panel">
         <h2>What if…</h2>
         <div class="presets">
-            <button class="chip active" data-type="DELAY_DEPARTURE" data-days="1">Leave on Dec 25 instead of Dec 24</button>
-            <button class="chip" data-type="SHIFT_TRIP" data-days="1">Shift the whole trip by 1 day</button>
-            <button class="chip" data-type="DELAY_RETURN" data-days="1">Fly home 1 day later</button>
+            <button class="chip active" data-dep="1" data-ret="0">Leave on Dec 25 instead of Dec 24</button>
+            <button class="chip" data-dep="1" data-ret="1">Shift the whole trip by 1 day</button>
+            <button class="chip" data-dep="0" data-ret="1">Fly home 1 day later</button>
         </div>
         <form id="change-form" class="change-form">
-            <label>Change
-                <select id="change-type"></select>
+            <label>Move the flight out by (days)
+                <input id="dep" type="number" min="-14" max="14" value="1" required>
             </label>
-            <label>Days
-                <input id="days" type="number" min="1" max="14" value="1" required>
+            <label>Move the flight home by (days)
+                <input id="ret" type="number" min="-14" max="14" value="0" required>
             </label>
             <button type="submit" class="primary" id="go">Predict impact</button>
         </form>
-        <p id="change-preview" class="preview"></p>
         <p id="error" class="error" hidden></p>
     </section>
 
@@ -58,10 +156,10 @@
 
         <section class="panel">
             <h2>Ripple map</h2>
-            <p class="muted">Arrows show which booking depends on which. Coloured nodes are the ones this option changes.</p>
+            <p class="muted">Every booking hangs off a flight. Coloured nodes are the ones this option changes.</p>
             <div id="ripple" class="ripple"></div>
             <div class="legend">
-                <span><i class="dot RESCHEDULED"></i>Moved as planned</span>
+                <span><i class="dot MOVED"></i>Moved as planned</span>
                 <span><i class="dot ALTERNATIVE"></i>Alternative picked</span>
                 <span><i class="dot UNRESOLVED"></i>Needs a decision</span>
                 <span><i class="dot UNAFFECTED"></i>No change</span>
@@ -79,11 +177,175 @@
     </section>
 </main>
 
-<footer class="wrap muted small">
-    Impacts are computed deterministically from a booking dependency graph; Claude explains them when an API key is set.
-    Sample data only: nothing is rebooked.
-</footer>
+<script>
+const TRIP_ID = 'nyc-holiday-2026';
+const state = { trip: null, report: null, selected: 0 };
 
-<script src="app.js"></script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = (n) => Number(n).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + money(Math.abs(n));
+const when = (iso) => new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+const day = (iso) => new Date(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+const TYPE_LABEL = { FLIGHT: 'Flight', AIRPORT_TRANSFER: 'Transfer', HOTEL: 'Hotel', CAR_RENTAL: 'Rental car', RESTAURANT: 'Dinner', ACTIVITY: 'Activity' };
+const STATUS_LABEL = { MOVED: 'Moved', ALTERNATIVE: 'Alternative', UNRESOLVED: 'Needs decision', UNAFFECTED: 'No change' };
+// Which flight(s) each kind of link hangs off, for the ripple map.
+const PARENTS = { PICKUP: ['OUTBOUND'], DROPOFF: ['RETURN'], STAY: ['OUTBOUND', 'RETURN'], DURING_TRIP: ['OUTBOUND', 'RETURN'] };
+
+async function api(path, options) {
+    const res = await fetch(path, options);
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+        const details = body.errors ? ': ' + body.errors.map((e) => e.detail || e).join(', ') : '';
+        throw new Error((body.detail || body.title || res.statusText) + details);
+    }
+    return body;
+}
+
+async function init() {
+    const [trip, ai] = await Promise.all([api(`/api/trips/${TRIP_ID}`), api('/api/ai')]);
+    state.trip = trip;
+    $('ai-status').textContent = ai.mode === 'LLM' ? `AI: Claude (${ai.model})` : 'AI: rule-based fallback (no ANTHROPIC_API_KEY)';
+    renderTrip(trip);
+    document.querySelectorAll('.chip').forEach((chip) => chip.addEventListener('click', () => {
+        document.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        $('dep').value = chip.dataset.dep;
+        $('ret').value = chip.dataset.ret;
+        analyze();
+    }));
+    $('change-form').addEventListener('submit', (e) => { e.preventDefault(); analyze(); });
+    analyze();
+}
+
+function renderTrip(trip) {
+    const out = trip.bookings.find((b) => b.link === 'OUTBOUND');
+    const ret = trip.bookings.find((b) => b.link === 'RETURN');
+    $('trip-title').textContent = trip.title;
+    $('trip-sub').textContent = `${trip.destination} · ${day(out.start)} → ${day(ret.start)} · ${trip.bookings.length} bookings`;
+    $('timeline').innerHTML = [...trip.bookings].sort((a, b) => a.start.localeCompare(b.start)).map((b) => `
+        <li><div class="type">${TYPE_LABEL[b.type]}</div>
+            <strong>${esc(b.name)}</strong>
+            <div class="when">${when(b.start)} → ${when(b.end)} · ${money(b.price)}</div></li>`).join('');
+}
+
+async function analyze() {
+    $('error').hidden = true;
+    $('go').disabled = true;
+    $('go').textContent = 'Predicting…';
+    try {
+        state.report = await api('/api/impact', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tripId: TRIP_ID, departureShiftDays: Number($('dep').value), returnShiftDays: Number($('ret').value) }),
+        });
+        state.selected = 0;
+        renderReport();
+    } catch (e) {
+        $('error').textContent = e.message;
+        $('error').hidden = false;
+    } finally {
+        $('go').disabled = false;
+        $('go').textContent = 'Predict impact';
+    }
+}
+
+function renderReport() {
+    const a = state.report.advice;
+    $('advice').innerHTML = `
+        <div class="src">${a.source === 'LLM' ? `Explained by Claude · ${esc(a.model)}` : 'Rule-based explanation'}</div>
+        <h3>${esc(a.headline)}</h3>
+        <p>${esc(a.summary)}</p>
+        <div class="rec"><strong>Recommendation.</strong> ${esc(a.recommendation)}</div>`;
+
+    const all = [state.report.requested, ...state.report.alternatives];
+    $('scenarios').innerHTML = all.map((s, i) => `
+        <div class="scenario ${i === state.selected ? 'selected' : ''}" data-i="${i}">
+            ${i === 0 ? '<span class="tag">You asked</span>' : ''}
+            <h3>${esc(s.name)}</h3>
+            <p class="desc">${esc(s.description)}</p>
+            <div class="big">${signed(s.extraCost)}</div>
+            <div class="muted small">extra cost overall</div>
+            <div class="stats">
+                <span>Bookings affected</span><span>${s.affected} of ${s.impacts.length}</span>
+                <span>Change fees</span><span>${money(s.changeFees)}</span>
+                <span>Price difference</span><span>${signed(s.priceDifference)}</span>
+                <span>Hotel nights</span><span>${s.hotelNightsChange === 0 ? 'same' : (s.hotelNightsChange > 0 ? '+' : '') + s.hotelNightsChange}</span>
+                <span>Clashes avoided</span><span>${s.clashesAvoided}</span>
+                <span>Unresolved</span><span>${s.impacts.filter((x) => x.status === 'UNRESOLVED').length}</span>
+            </div>
+        </div>`).join('');
+    document.querySelectorAll('.scenario').forEach((el) => el.addEventListener('click', () => {
+        state.selected = Number(el.dataset.i);
+        renderReport();
+    }));
+
+    const s = all[state.selected];
+    renderRipple(s);
+    renderImpacts(s);
+    $('results').hidden = false;
+}
+
+function renderImpacts(s) {
+    const affected = s.impacts.filter((i) => i.status !== 'UNAFFECTED');
+    const unaffected = s.impacts.filter((i) => i.status === 'UNAFFECTED');
+    $('impacts-title').textContent = `Affected bookings (${affected.length})`;
+    $('impacts').innerHTML = affected.map((i) => {
+        const costClass = i.cost > 0 ? 'up' : i.cost < 0 ? 'down' : '';
+        const moved = i.status === 'UNRESOLVED'
+            ? `<s>${when(i.oldStart)}</s> → no workable slot`
+            : `<s>${when(i.oldStart)}</s> → <strong>${when(i.newStart)}</strong>${i.type === 'HOTEL' || i.type === 'CAR_RENTAL' ? ` until ${when(i.newEnd)}` : ''}`;
+        return `
+        <article class="impact ${i.status}">
+            <div class="impact-head">
+                <div><span class="pill ${i.status}">${STATUS_LABEL[i.status]}</span>
+                    <span class="type">${TYPE_LABEL[i.type]}</span>
+                    <h3>${esc(i.name)}</h3></div>
+                <div class="cost ${costClass}">${signed(i.cost)}</div>
+            </div>
+            <div class="move">${moved}${i.choice ? `<br><span class="muted">${esc(i.choice)}</span>` : ''}</div>
+            <ul class="why">${i.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
+            ${i.skipped.length ? `<div class="skipped"><strong>Considered and skipped</strong>${i.skipped.map((r) => `<div>${esc(r)}</div>`).join('')}</div>` : ''}
+        </article>`;
+    }).join('');
+    $('unaffected-title').textContent = `Unaffected bookings (${unaffected.length})`;
+    $('unaffected').innerHTML = unaffected.map((i) => `<li><strong>${esc(i.name)}</strong> — ${esc(i.reasons.join(' '))}</li>`).join('');
+}
+
+function renderRipple(s) {
+    const flight = { OUTBOUND: s.impacts.find((i) => i.link === 'OUTBOUND'), RETURN: s.impacts.find((i) => i.link === 'RETURN') };
+    const right = s.impacts.filter((i) => PARENTS[i.link]);
+    const rowH = 46, nodeW = 300, nodeH = 34, leftX = 20, rightX = 520, width = 840;
+    const height = Math.max(right.length, 2) * rowH + 20;
+    const pos = {};
+    pos[flight.OUTBOUND.id] = { x: leftX, y: 20 + rowH };
+    pos[flight.RETURN.id] = { x: leftX, y: height - rowH * 2 };
+    right.forEach((i, k) => { pos[i.id] = { x: rightX, y: 10 + k * rowH }; });
+    const color = (st) => getComputedStyle(document.documentElement).getPropertyValue(`--${st}`).trim();
+
+    const edges = right.flatMap((i) => PARENTS[i.link].map((p) => [flight[p], i])).map(([from, to]) => {
+        const a = pos[from.id], b = pos[to.id];
+        const live = from.status !== 'UNAFFECTED' && to.status !== 'UNAFFECTED';
+        const x1 = a.x + nodeW, y1 = a.y + nodeH / 2, x2 = b.x, y2 = b.y + nodeH / 2;
+        return `<path d="M${x1},${y1} C${x1 + 90},${y1} ${x2 - 90},${y2} ${x2},${y2}" fill="none"
+                stroke="${live ? color(to.status) : '#d0d5dd'}" stroke-width="${live ? 2.2 : 1}"
+                ${live ? '' : 'stroke-dasharray="4 4"'} marker-end="url(#arrow)"/>`;
+    }).join('');
+    const nodes = s.impacts.map((i) => {
+        const p = pos[i.id];
+        const fill = color(i.status);
+        const label = i.name.length > 38 ? i.name.slice(0, 36) + '…' : i.name;
+        return `<g><rect x="${p.x}" y="${p.y}" width="${nodeW}" height="${nodeH}" rx="8" fill="${i.status === 'UNAFFECTED' ? '#f1f3f5' : fill}" stroke="${fill}"/>
+            <text x="${p.x + 12}" y="${p.y + 22}" font-size="13" fill="${i.status === 'UNAFFECTED' ? '#495057' : '#fff'}">${esc(label)}</text>
+            <title>${esc(i.name)}: ${STATUS_LABEL[i.status]}</title></g>`;
+    }).join('');
+    $('ripple').innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Ripple map">
+        <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#98a2b3"/></marker></defs>
+        <text x="${leftX}" y="14" font-size="11" fill="#667085">FLIGHTS (WHAT YOU CHANGE)</text>
+        ${edges}${nodes}</svg>`;
+}
+
+init().catch((e) => { $('error').textContent = 'Could not load the app: ' + e.message; $('error').hidden = false; });
+</script>
 </body>
 </html>

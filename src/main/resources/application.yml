@@ -1,26 +1,13 @@
 spring:
-  application:
-    name: change-impact-predictor
   mvc:
     problemdetails:
-      enabled: true
+      enabled: true   # validation errors come back as RFC 9457 problem details
 
 server:
   port: ${PORT:8080}
 
 impact:
-  data:
-    itineraries: classpath:data/itineraries.json
-    availability: classpath:data/availability.json
   llm:
-    # Claude is used only when ANTHROPIC_API_KEY is set; otherwise the rule-based advisor answers.
+    # The LLM is used only when ANTHROPIC_API_KEY is set; otherwise rule-based advice is returned.
     enabled: ${IMPACT_LLM_ENABLED:true}
     model: ${IMPACT_LLM_MODEL:claude-opus-5-5}
-    max-tokens: 16000
-    timeout: 90s
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info
