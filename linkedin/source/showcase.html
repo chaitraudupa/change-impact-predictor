@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Change Impact Predictor</title>
+<style>
+@page { size: 1080px 1350px; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #101828; }
+.page { width: 1080px; height: 1350px; padding: 80px 80px 70px; page-break-after: always; position: relative; overflow: hidden; background: #f8fafc; }
+.page:last-child { page-break-after: auto; }
+.cover { background: linear-gradient(150deg, #1e2a5a 0%, #3b5bdb 55%, #5c7cfa 100%); color: #fff; }
+.eyebrow { text-transform: uppercase; letter-spacing: .16em; font-size: 20px; font-weight: 700; opacity: .75; margin: 0 0 18px; }
+h1 { font-size: 84px; line-height: 1.02; margin: 0 0 28px; letter-spacing: -.02em; }
+h2 { font-size: 56px; line-height: 1.08; margin: 0 0 26px; letter-spacing: -.01em; }
+p, li { font-size: 30px; line-height: 1.4; }
+.lede { font-size: 34px; opacity: .92; }
+.quote { margin-top: 70px; padding: 34px 40px; background: rgba(255,255,255,.14); border-radius: 26px; font-size: 40px; font-weight: 700; line-height: 1.25; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 50px; }
+.stat { background: rgba(255,255,255,.14); border-radius: 22px; padding: 26px 30px; }
+.stat b { display: block; font-size: 58px; }
+.stat span { font-size: 24px; opacity: .9; }
+.foot { position: absolute; bottom: 50px; left: 80px; right: 80px; font-size: 22px; color: #667085; display: flex; justify-content: space-between; }
+.cover .foot { color: rgba(255,255,255,.75); }
+.items { list-style: none; padding: 0; margin: 40px 0 0; }
+.items li { background: #fff; border: 2px solid #e4e7ec; border-radius: 20px; padding: 22px 28px; margin-bottom: 16px; font-size: 28px; }
+.items li b { color: #3b5bdb; }
+.items li.bad b { color: #d92d20; }
+.img { width: 100%; border-radius: 20px; border: 2px solid #e4e7ec; display: block; }
+.cap { font-size: 24px; color: #475467; margin-top: 18px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 30px; }
+.card { background: #fff; border: 2px solid #e4e7ec; border-radius: 20px; padding: 26px; }
+.card h3 { font-size: 30px; margin: 0 0 10px; }
+.card p { font-size: 24px; margin: 0; color: #344054; }
+.chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+.chip { background: #eef2ff; color: #3b5bdb; font-weight: 700; padding: 10px 18px; border-radius: 999px; font-size: 24px; }
+.big { font-size: 96px; font-weight: 800; }
+</style></head>
+<body>
+
+<section class="page cover">
+  <p class="eyebrow">Java · Spring Boot · Claude LLM</p>
+  <h1>Change Impact Predictor</h1>
+  <p class="lede">One small change to a plan. Every knock-on effect, priced, with your options.</p>
+  <div class="quote">"What happens if I leave on Dec 25 instead of Dec 24?"</div>
+  <div class="stats">
+    <div class="stat"><b>5 of 9</b><span>bookings ripple from one date change</span></div>
+    <div class="stat"><b>2</b><span>hidden clashes caught and avoided</span></div>
+    <div class="stat"><b>+$180</b><span>leave a day later, keep the return</span></div>
+    <div class="stat"><b>+$844</b><span>shift the whole trip instead</span></div>
+  </div>
+  <div class="foot"><span>Change Impact Predictor</span><span>1 / 6</span></div>
+</section>
+
+<section class="page">
+  <p class="eyebrow" style="color:#3b5bdb">The problem</p>
+  <h2>People change one thing and forget what depends on it</h2>
+  <p>Push a Christmas trip to New York back by one day and the flight is only the start:</p>
+  <ul class="items">
+    <li class="bad"><b>Hotel</b>: the first night is wasted, and inside 14 days the change costs a night.</li>
+    <li class="bad"><b>Airport pickup</b>: the 17:15 slot is gone. Reduced Christmas Day fleet.</li>
+    <li class="bad"><b>Christmas Eve dinner</b>: can't move it. The restaurant is closed on Dec 25.</li>
+    <li class="bad"><b>Show tickets</b>: the Christmas matinee is before you land, and the easy swaps clash with other plans.</li>
+    <li><b>Rental car, lights tour, flight home</b>: still fine, and the app says so.</li>
+  </ul>
+  <div class="foot"><span>Change Impact Predictor</span><span>2 / 6</span></div>
+</section>
+
+<section class="page">
+  <p class="eyebrow" style="color:#3b5bdb">System architecture</p>
+  <h2>Facts from a deterministic engine. Explanation from an LLM.</h2>
+  <img class="img" src="../01_architecture_square.png" alt="Architecture" style="width: 860px; margin: 10px auto 0;">
+  <div class="foot"><span>Change Impact Predictor</span><span>3 / 6</span></div>
+</section>
+
+<section class="page">
+  <p class="eyebrow" style="color:#3b5bdb">The demo</p>
+  <h2>Leave on Dec 25 instead of Dec 24</h2>
+  <img class="img" src="../02_demo_leave_dec25.png" alt="Demo screenshot">
+  <p class="cap">Pick a change. The API returns every affected booking, why it moved, what was skipped, the fees, and a recommendation.</p>
+  <div class="foot"><span>Change Impact Predictor</span><span>4 / 6</span></div>
+</section>
+
+<section class="page">
+  <p class="eyebrow" style="color:#3b5bdb">The results</p>
+  <h2>Two ways to leave a day later</h2>
+  <img class="img" src="../03_options_and_ripple_map.png" alt="Options and ripple map">
+  <p class="cap">Keeping the Dec 30 return costs about $180 and one hotel night. Shifting everything keeps the night but lands the flight home on New Year's Eve pricing: about $844. The ripple map shows exactly which bookings each option touches.</p>
+  <div class="foot"><span>Change Impact Predictor</span><span>5 / 6</span></div>
+</section>
+
+<section class="page">
+  <p class="eyebrow" style="color:#3b5bdb">How it's built</p>
+  <h2>Tech stack and design choices</h2>
+  <div class="chips">
+    <span class="chip">Java 21</span><span class="chip">Spring Boot 3.5</span><span class="chip">REST + Bean Validation</span>
+    <span class="chip">Anthropic Java SDK</span><span class="chip">Claude (claude-opus-5-5)</span><span class="chip">JUnit 5 + Mockito</span><span class="chip">HTML/JS frontend</span>
+  </div>
+  <div class="two">
+    <div class="card"><h3>Dependency graph</h3><p>Bookings are nodes, rules like "pickup 40 min after landing" are edges. A topological walk propagates the change.</p></div>
+    <div class="card"><h3>Second-order effects</h3><p>Moved bookings are checked against everything else in the day, so the show avoids both the tour and the new pickup time.</p></div>
+    <div class="card"><h3>LLM where it helps</h3><p>Claude explains the trade-offs and recommends an option, using only the engine's numbers via structured output.</p></div>
+    <div class="card"><h3>Always works</h3><p>No API key, timeout or refusal? A rule-based advisor answers instead. 32 automated tests keep the math honest.</p></div>
+  </div>
+  <p style="margin-top:34px">Next: plug real airline, hotel and restaurant APIs in behind the same repository interfaces.</p>
+  <div class="foot"><span>Change Impact Predictor</span><span>6 / 6</span></div>
+</section>
+</body></html>

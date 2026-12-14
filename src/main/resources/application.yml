@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: change-impact-predictor
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+
+impact:
+  data:
+    itineraries: classpath:data/itineraries.json
+    availability: classpath:data/availability.json
+  llm:
+    # Claude is used only when ANTHROPIC_API_KEY is set; otherwise the rule-based advisor answers.
+    enabled: ${IMPACT_LLM_ENABLED:true}
+    model: ${IMPACT_LLM_MODEL:claude-opus-5-5}
+    max-tokens: 16000
+    timeout: 90s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

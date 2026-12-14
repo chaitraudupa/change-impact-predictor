@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#344054"/>
+    </marker>
+    <style>
+      .h { font-size: 26px; font-weight: 800; fill: #fff; }
+      .hs { font-size: 19px; fill: #fff; opacity: .92; }
+      .k { font-size: 15px; font-weight: 800; letter-spacing: .14em; fill: #fff; opacity: .8; }
+      .e { stroke: #344054; stroke-width: 4; fill: none; marker-end: url(#a); }
+      .b { font-size: 22px; font-weight: 700; fill: #101828; }
+      .bs { font-size: 17px; fill: #475467; }
+    </style>
+  </defs>
+  <rect width="1080" height="1080" fill="#f8fafc"/>
+  <text x="540" y="70" text-anchor="middle" font-size="40" font-weight="800" fill="#101828">Change Impact Predictor</text>
+  <text x="540" y="108" text-anchor="middle" font-size="21" fill="#475467">"What happens if I leave on Dec 25 instead of Dec 24?"</text>
+
+  <!-- 1 UI -->
+  <rect x="80" y="140" width="920" height="110" rx="20" fill="#3b5bdb"/>
+  <text x="110" y="172" class="k">1 · PRESENTATION</text>
+  <text x="110" y="208" class="h">Web page</text>
+  <text x="110" y="236" class="hs">Pick a change, compare options, see the ripple map</text>
+
+  <path class="e" d="M540,250 L540,282"/>
+
+  <!-- 2 API -->
+  <rect x="80" y="288" width="920" height="110" rx="20" fill="#0ea5e9"/>
+  <text x="110" y="320" class="k">2 · REST API (JAVA · SPRING BOOT)</text>
+  <text x="110" y="356" class="h">Controllers, validation, error handling</text>
+  <text x="110" y="384" class="hs">POST /api/impact returns every affected booking + options</text>
+
+  <path class="e" d="M540,398 L540,430"/>
+
+  <!-- 3 Engine -->
+  <rect x="80" y="436" width="600" height="300" rx="20" fill="#12b76a"/>
+  <text x="110" y="468" class="k">3 · DETERMINISTIC IMPACT ENGINE</text>
+  <rect x="110" y="488" width="540" height="52" rx="12" fill="#fff"/>
+  <text x="130" y="522" class="b">Dependency graph of bookings</text>
+  <rect x="110" y="550" width="540" height="52" rx="12" fill="#fff"/>
+  <text x="130" y="584" class="b">Ripple rules (arrival, check-in, …)</text>
+  <rect x="110" y="612" width="540" height="52" rx="12" fill="#fff"/>
+  <text x="130" y="646" class="b">Availability + clash detection</text>
+  <rect x="110" y="674" width="540" height="52" rx="12" fill="#fff"/>
+  <text x="130" y="708" class="b">Fees and price differences</text>
+
+  <!-- 4 AI -->
+  <rect x="700" y="436" width="300" height="300" rx="20" fill="#f79009"/>
+  <text x="725" y="468" class="k">4 · AI ADVISOR</text>
+  <text x="725" y="508" class="h">Claude LLM</text>
+  <text x="725" y="538" class="hs">explains the ripple</text>
+  <text x="725" y="562" class="hs">and recommends</text>
+  <text x="725" y="586" class="hs">an option</text>
+  <rect x="725" y="612" width="250" height="100" rx="12" fill="#fff"/>
+  <text x="745" y="644" class="b">Rule-based</text>
+  <text x="745" y="670" class="bs">fallback when no</text>
+  <text x="745" y="692" class="bs">API key or on error</text>
+  <path class="e" d="M680,586 L697,586"/>
+
+  <path class="e" d="M380,736 L380,768"/>
+
+  <!-- 5 Data -->
+  <rect x="80" y="774" width="920" height="110" rx="20" fill="#475467"/>
+  <text x="110" y="806" class="k">5 · DATA</text>
+  <text x="110" y="842" class="h">Itinerary + supplier availability</text>
+  <text x="110" y="870" class="hs">Sample JSON today; real booking APIs plug in behind the same interfaces</text>
+
+  <!-- Result strip -->
+  <rect x="80" y="910" width="920" height="120" rx="20" fill="#fff" stroke="#d0d5dd" stroke-width="2"/>
+  <text x="540" y="952" text-anchor="middle" font-size="22" font-weight="800" fill="#101828">Dec 24 → Dec 25: 5 of 9 bookings ripple</text>
+  <text x="540" y="986" text-anchor="middle" font-size="19" fill="#475467">Hotel night lost · pickup moved (holiday fleet) · dinner venue closed on Christmas</text>
+  <text x="540" y="1014" text-anchor="middle" font-size="19" fill="#475467">Keep return: +$180   vs   shift whole trip: +$844</text>
+</svg>

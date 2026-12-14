@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Change Impact Predictor</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="hero">
+    <div class="wrap">
+        <p class="eyebrow">Change Impact Predictor</p>
+        <h1>One small change. Every knock-on effect.</h1>
+        <p class="lede">Move a flight by a day and see what it does to your hotel, pickup, dinner, tickets and the rest of the trip, with the fees and the best alternatives.</p>
+        <span id="ai-status" class="badge">Checking AI…</span>
+    </div>
+</header>
+
+<main class="wrap">
+    <section class="panel" id="trip-panel">
+        <div class="panel-head">
+            <div>
+                <h2 id="trip-title">Loading trip…</h2>
+                <p id="trip-sub" class="muted"></p>
+            </div>
+        </div>
+        <ol id="timeline" class="timeline"></ol>
+    </section>
+
+    <section class="panel change-panel">
+        <h2>What if…</h2>
+        <div class="presets">
+            <button class="chip active" data-type="DELAY_DEPARTURE" data-days="1">Leave on Dec 25 instead of Dec 24</button>
+            <button class="chip" data-type="SHIFT_TRIP" data-days="1">Shift the whole trip by 1 day</button>
+            <button class="chip" data-type="DELAY_RETURN" data-days="1">Fly home 1 day later</button>
+        </div>
+        <form id="change-form" class="change-form">
+            <label>Change
+                <select id="change-type"></select>
+            </label>
+            <label>Days
+                <input id="days" type="number" min="1" max="14" value="1" required>
+            </label>
+            <button type="submit" class="primary" id="go">Predict impact</button>
+        </form>
+        <p id="change-preview" class="preview"></p>
+        <p id="error" class="error" hidden></p>
+    </section>
+
+    <section id="results" hidden>
+        <section class="panel advice" id="advice"></section>
+
+        <section class="panel">
+            <h2>Your options</h2>
+            <p class="muted">Click an option to see its ripple in detail.</p>
+            <div id="scenarios" class="scenarios"></div>
+        </section>
+
+        <section class="panel">
+            <h2>Ripple map</h2>
+            <p class="muted">Arrows show which booking depends on which. Coloured nodes are the ones this option changes.</p>
+            <div id="ripple" class="ripple"></div>
+            <div class="legend">
+                <span><i class="dot RESCHEDULED"></i>Moved as planned</span>
+                <span><i class="dot ALTERNATIVE"></i>Alternative picked</span>
+                <span><i class="dot UNRESOLVED"></i>Needs a decision</span>
+                <span><i class="dot UNAFFECTED"></i>No change</span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2 id="impacts-title">Affected bookings</h2>
+            <div id="impacts" class="impacts"></div>
+            <details class="unaffected">
+                <summary id="unaffected-title">Unaffected bookings</summary>
+                <ul id="unaffected"></ul>
+            </details>
+        </section>
+    </section>
+</main>
+
+<footer class="wrap muted small">
+    Impacts are computed deterministically from a booking dependency graph; Claude explains them when an API key is set.
+    Sample data only: nothing is rebooked.
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
